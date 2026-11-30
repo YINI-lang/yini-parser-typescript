@@ -61,12 +61,55 @@ jobs:
                   python -m pip install --upgrade pip
                   python -m pip install yini-test-suite==0.4.0rc1
 
-            - name: Run yini-test-suite against TypeScript parser
+            - name: Run YINI conformance tests
+              id: conformance
+              # Checkout places this repository in a subdirectory.
               working-directory: yini-parser-typescript
-              # The PyPI package uses its bundled cases by default, so the old
-              # source-checkout path is no longer needed:
-              # --cases-root ../yini-test-suite/src/yini_test/cases
-              run: >
-                  yini-test-suite all
-                  --all-modes
-                  --adapter node ./dist-tools/tools/yini-test-adapter.js --input '{input}' --mode '{mode}'
+              # Bash enables pipefail, so tee does not hide test failures.
+              shell: bash
+              run: |
+                  mkdir -p reports/conformance
+
+                  # Display output in CI and save both stdout and stderr to the report.
+                  yini-test-suite all --all-modes \
+                    --adapter node ./dist-tools/tools/yini-test-adapter.js \
+                    --input '{input}' --mode '{mode}' \
+                    2>&1 | tee reports/conformance/yini-test-suite.txt
+
+            - name: Publish conformance summary
+              # Run after test failures if a report exists.
+              # hashFiles paths are relative to the GitHub workspace.
+              if: ${{ always() && hashFiles('yini-parser-typescript/reports/conformance/yini-test-suite.txt') != '' }}
+              working-directory: yini-parser-typescript
+              shell: bash
+              env:
+                  TEST_OUTCOME: ${{ steps.conformance.outcome }}
+              run: |
+                  report="reports/conformance/yini-test-suite.txt"
+                  {
+                    echo "### YINI conformance results"
+                    echo ""
+                    echo "**Result:** $TEST_OUTCOME"
+                    echo ""
+                    echo '```text'
+
+                    # Extract the final summary, or show recent output if it is missing.
+                    if grep -q "YINI Test Suite Summary" "$report"; then
+                      sed -n '/YINI Test Suite Summary/,$p' "$report"
+                    else
+                      tail -n 40 "$report"
+                    fi
+
+                    echo '```'
+                  } >> "$GITHUB_STEP_SUMMARY"
+
+            - name: Upload conformance report
+              # Preserve the full report even when conformance tests fail.
+              if: ${{ always() && hashFiles('yini-parser-typescript/reports/conformance/yini-test-suite.txt') != '' }}
+              uses: actions/upload-artifact@v7
+              with:
+                  name: yini-conformance-${{ github.job }}
+                  # Upload paths are also relative to the GitHub workspace.
+                  path: yini-parser-typescript/reports/conformance/yini-test-suite.txt
+                  # Use the repository's default artifact retention period.
+                  # retention-days: 90
