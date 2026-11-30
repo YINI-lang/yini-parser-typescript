@@ -15,12 +15,16 @@ jobs:
     yini-test-suite:
         name: Run shared YINI test suite
         runs-on: ubuntu-latest
+        permissions:
+            contents: write
 
         steps:
             - name: Check out yini-parser-typescript
               uses: actions/checkout@v7
               with:
                   path: yini-parser-typescript
+                  # Only keep push credentials for runs that can publish a report.
+                  persist-credentials: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
 
             # The published yini-test-suite package includes the shared case
             # corpus, so the separate source checkout is no longer needed.
@@ -61,55 +65,54 @@ jobs:
                   python -m pip install --upgrade pip
                   python -m pip install yini-test-suite==0.4.0rc1
 
-            - name: Run YINI conformance tests
+            - name: Run yini-test-suite against TypeScript parser
               id: conformance
-              # Checkout places this repository in a subdirectory.
               working-directory: yini-parser-typescript
-              # Bash enables pipefail, so tee does not hide test failures.
-              shell: bash
-              run: |
-                  mkdir -p reports/conformance
+              run: npm run test:conformance
 
-                  # Display output in CI and save both stdout and stderr to the report.
-                  yini-test-suite all --all-modes \
-                    --adapter node ./dist-tools/tools/yini-test-adapter.js \
-                    --input '{input}' --mode '{mode}' \
-                    2>&1 | tee reports/conformance/yini-test-suite.txt
-
-            - name: Publish conformance summary
-              # Run after test failures if a report exists.
-              # hashFiles paths are relative to the GitHub workspace.
-              if: ${{ always() && hashFiles('yini-parser-typescript/reports/conformance/yini-test-suite.txt') != '' }}
+            - name: Commit conformance report
+              # Save failed test results too, without changing the test step's outcome.
+              # Pull request runs never push report commits.
+              if: >-
+                  ${{ !cancelled()
+                      && github.event_name != 'pull_request'
+                      && github.ref == 'refs/heads/main'
+                      && (steps.conformance.outcome == 'success' || steps.conformance.outcome == 'failure') }}
               working-directory: yini-parser-typescript
               shell: bash
-              env:
-                  TEST_OUTCOME: ${{ steps.conformance.outcome }}
               run: |
                   report="reports/conformance/yini-test-suite.txt"
-                  {
-                    echo "### YINI conformance results"
-                    echo ""
-                    echo "**Result:** $TEST_OUTCOME"
-                    echo ""
-                    echo '```text'
+                  if [ ! -s "$report" ]; then
+                    echo "No nonempty conformance report was produced."
+                    exit 0
+                  fi
 
-                    # Extract the final summary, or show recent output if it is missing.
-                    if grep -q "YINI Test Suite Summary" "$report"; then
-                      sed -n '/YINI Test Suite Summary/,$p' "$report"
-                    else
-                      tail -n 40 "$report"
+                  # Publish only when main still points to the commit that was tested.
+                  git fetch origin main
+                  if [ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]; then
+                    echo "Skipping report update because main has advanced."
+                    exit 0
+                  fi
+
+                  # Let CI track its first report while new local reports remain ignored.
+                  git add --force -- "$report"
+                  if git diff --cached --quiet -- "$report"; then
+                    echo "The conformance report is unchanged."
+                    exit 0
+                  fi
+
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  # Commit only the report, leaving generated build output out of the commit.
+                  git commit --only -m "chore: update YINI conformance report" \
+                    -m "Tested commit: $GITHUB_SHA" -- "$report"
+
+                  if ! git push origin HEAD:main; then
+                    # A newer commit may have arrived after the check above.
+                    git fetch origin main
+                    if [ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]; then
+                      echo "Skipping report update because main advanced during publication."
+                      exit 0
                     fi
-
-                    echo '```'
-                  } >> "$GITHUB_STEP_SUMMARY"
-
-            - name: Upload conformance report
-              # Preserve the full report even when conformance tests fail.
-              if: ${{ always() && hashFiles('yini-parser-typescript/reports/conformance/yini-test-suite.txt') != '' }}
-              uses: actions/upload-artifact@v7
-              with:
-                  name: yini-conformance-${{ github.job }}
-                  # Upload paths are also relative to the GitHub workspace.
-                  path: yini-parser-typescript/reports/conformance/yini-test-suite.txt
-                  # Use the repository's default artifact retention period.
-                  # retention-days: 90
+                    exit 1
+                  fi

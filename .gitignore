@@ -50,4 +50,7 @@ lerna-debug.log*
 # Ignore generated Jest coverage (test) report.
 coverage
 
+# Ignore untracked YINI conformance output; CI explicitly adds its report.
+/reports/conformance/
+
 .tmp-suite-parallel

@@ -416,11 +416,43 @@ parsing modes and the public API. Run them from the repository root:
 npm test
 ```
 
-The parser also passes all **542 cases** in
+The parser is also checked with
 [`yini-test-suite` 0.4.0rc1](https://github.com/YINI-lang/yini-test-suite), covering
 the YINI Specification **1.0.0-RC.7** snapshot. This includes smoke and golden
-cases in lenient and strict modes, with **0 failures**. The language
-specification is still a release candidate.
+cases in lenient and strict modes. The language specification is still a
+release candidate.
+
+CI runs on `main` save the full output, including failed test results, to the
+[latest conformance report](./reports/conformance/yini-test-suite.txt) and commit
+it back to `main`. The link becomes available after the first CI run publishes
+the report. Each update replaces the file; earlier reports remain in Git
+history. Pull request runs test the parser without pushing report commits.
+If `main` advances while a run is in progress, that run skips its report update
+so an older result cannot replace a newer one. Publishing requires GitHub
+Actions to have permission to push to `main` under the repository's branch rules.
+
+To run the same conformance suite locally, install the dependencies and runner,
+then build the parser. Run these commands from the repository root:
+
+```sh
+npm ci
+python -m pip install yini-test-suite==0.4.0rc1
+npm run build
+npm run test:conformance
+```
+
+The `yini-test-suite` command must be available on your PATH.
+
+The command displays the full test output and saves it, including errors, to
+`reports/conformance/yini-test-suite.txt` in this repository. Each run replaces
+the previous report, and failed tests still return a failing exit code. New
+local reports are ignored by Git. After CI first commits the report, local
+runs can also show that tracked file as modified.
+
+To view CI output, open the
+[YINI Test Suite workflow](https://github.com/YINI-lang/yini-parser-typescript/actions/workflows/yini-test-suite.yml),
+select a run, open the **Run shared YINI test suite** job, and expand the
+**Run yini-test-suite against TypeScript parser** step to read its logs.
 
 ---
 

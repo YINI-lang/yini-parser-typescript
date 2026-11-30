@@ -62,6 +62,7 @@
         "test:integr": "cross-env NODE_ENV=test APP_ENV=local jest tests/integration --bail --verbose --runInBand",
         "test:issues": "cross-env NODE_ENV=test APP_ENV=local jest tests/fixed-issues --bail --verbose --runInBand",
         "test:gold": "cross-env NODE_ENV=test APP_ENV=local jest tests/golden --bail --verbose --runInBand",
+        "test:conformance": "node scripts/run-conformance-tests.cjs",
         "test:smoke:debug": "cross-env npm run test:smoke -- --isDebug=1",
         "test:unit:debug": "cross-env npm run test:unit -- --isDebug=1",
         "test:integr:debug": "cross-env npm run test:integr -- --isDebug=1",
