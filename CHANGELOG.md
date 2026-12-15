@@ -2,6 +2,9 @@
 
 **Changelog** for `yini-parser-typescript`.
 
+## 2.0.1 - 2026 Dec
+- **Security:** Updated dependencies to address a newly discovered critical vulnerability.
+
 ## 2.0.0 - 2026 Nov
 - **Fixed:** Accept multiline block comments after section headers, including assignments following the comment's closing delimiter on the next logical line.
 - Implement parser updates to align with YINI Spec RC6x:
