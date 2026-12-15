@@ -417,15 +417,14 @@ npm test
 ```
 
 The parser is also checked with
-[`yini-test-suite` 0.4.0rc1](https://github.com/YINI-lang/yini-test-suite), covering
+[`yini-test-suite` 0.4.1rc1](https://github.com/YINI-lang/yini-test-suite), covering
 the YINI Specification **1.0.0-RC.7** snapshot. This includes smoke and golden
 cases in lenient and strict modes. The language specification is still a
 release candidate.
 
 CI runs on `main` save the full output, including failed test results, to the
 [latest conformance report](./reports/conformance/yini-test-suite.txt) and commit
-it back to `main`. The link becomes available after the first CI run publishes
-the report. Each update replaces the file; earlier reports remain in Git
+it back to `main`. Each update replaces the file; earlier reports remain in Git
 history. Pull request runs test the parser without pushing report commits.
 If `main` advances while a run is in progress, that run skips its report update
 so an older result cannot replace a newer one. Publishing requires GitHub
@@ -436,7 +435,7 @@ then build the parser. Run these commands from the repository root:
 
 ```sh
 npm ci
-python -m pip install yini-test-suite==0.4.0rc1
+python -m pip install yini-test-suite==0.4.1rc1
 npm run build
 npm run test:conformance
 ```

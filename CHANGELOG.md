@@ -7,10 +7,10 @@
 
 ## 2.0.0 - 2026 Nov
 - **Fixed:** Accept multiline block comments after section headers, including assignments following the comment's closing delimiter on the next logical line.
-- Implement parser updates to align with YINI Spec RC6x:
+- Implement parser updates to align with YINI Spec RC7:
   * **Fixed:** Recognize compact inline object members such as `hex:10` as key `hex` and decimal value `10`, while preserving hexadecimal literals in value positions.
   * **Added:** Warn about the deprecated `%` binary prefix in both modes, including lenient concatenation operands; use `0b` instead.
-  * **Changed:** Following the current RC.6x / RC.7 draft, `@yini lenient` parsed in strict mode warns and continues strict validation; `@yini strict` parsed in lenient mode remains an error.
+  * **Changed:** Following the current RC.7, `@yini lenient` parsed in strict mode warns and continues strict validation; `@yini strict` parsed in lenient mode remains an error.
   * **Changed:** Duplicate sections produce errors in both modes. Duplicate keys still keep the first value and warn in lenient mode.
 
 - **Fixed:** Regenerated the parser from the updated authoritative grammar to accept compact concatenation such as `"a"+42` and `"a"++42`; separated numeric signs remain invalid.
