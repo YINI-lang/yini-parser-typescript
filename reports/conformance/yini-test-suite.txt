@@ -558,13 +558,13 @@ Adapter: yini-parser-typescript
 Parser version: 2.0.1
 YINI spec: 1.0.0-RC.7
 Test suite: "all"
-Run started: 2026-12-15 19:24:28 UTC
+Run started: 2026-12-19 22:40:43 UTC
 
 Suite    Mode     Passed  Failed  Total  Duration
-smoke    lenient      10       0     10    793 ms
-smoke    strict       10       0     10    776 ms
-golden   lenient     280       0    280   20.15 s
-golden   strict      242       0    242   17.55 s
+smoke    lenient      10       0     10    781 ms
+smoke    strict       10       0     10    727 ms
+golden   lenient     280       0    280   18.47 s
+golden   strict      242       0    242   16.15 s
 
-Summary: 542 passed, 0 failed, 542 total, duration 39.27 s
+Summary: 542 passed, 0 failed, 542 total, duration 36.13 s
 Result:  PASS
