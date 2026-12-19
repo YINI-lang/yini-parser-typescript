@@ -223,6 +223,19 @@ const config = parse('^ App\nenabled = true\n')
 console.log(config.App.enabled) // true
 ```
 
+### YINI specification version
+
+`YINI_SPEC_VERSION` identifies the specification snapshot the installed parser
+targets. Read it directly from the package without parsing a document.
+
+```js
+import { YINI_SPEC_VERSION } from 'yini-parser'
+
+console.log(YINI_SPEC_VERSION) // 1.0.0-RC.7
+```
+
+CommonJS exposes the same value as `require('yini-parser').YINI_SPEC_VERSION`.
+
 ### Error handling and diagnostics
 
 `parse` and `parseFile` print errors and warnings to standard error (stderr) by default. Set

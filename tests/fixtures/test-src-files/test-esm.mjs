@@ -4,7 +4,20 @@
  * Node.js needs .mjs extension to know this is a module.
  */
 
-import yini, { parse, parseForTooling } from '../../../dist/index.js'
+import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
+import yini, { parse, parseForTooling, YINI_SPEC_VERSION } from 'yini-parser'
+
+// 1. Arrange.
+const expectedSpecVersion = '1.0.0-RC.7'
+const require = createRequire(import.meta.url)
+
+// 2. Act.
+const commonJsSpecVersion = require('yini-parser').YINI_SPEC_VERSION
+
+// 3. Assert.
+assert.equal(YINI_SPEC_VERSION, expectedSpecVersion)
+assert.equal(commonJsSpecVersion, expectedSpecVersion)
 
 // Test if import works.
 export function doesImportWorkInESM() {

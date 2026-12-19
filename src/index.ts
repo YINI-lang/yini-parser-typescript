@@ -51,6 +51,7 @@ export const setTabSize = YINI.setTabSize
 
 export { YiniParseError } from './core/errorDataHandler'
 export type { YiniParseErrorDetails } from './core/errorDataHandler'
+export { YINI_SPEC_VERSION } from './version'
 
 /**
  * Public type exports for the YINI parser.

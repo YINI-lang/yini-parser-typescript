@@ -2,6 +2,9 @@
 
 **Changelog** for `yini-parser-typescript`.
 
+## Unreleased
+- **Added:** Exported `YINI_SPEC_VERSION` so consumers can read the YINI specification snapshot the installed parser targets.
+
 ## 2.0.1 - 2026 Dec
 - **Security:** Updated dependencies to address a newly discovered critical vulnerability.
 
